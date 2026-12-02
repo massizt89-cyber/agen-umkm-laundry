@@ -1,0 +1,10 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Kredensial — JANGAN PERNAH commit file ini
+.env
+
+# Log & data runtime (contoh di repo: orders.csv, handover.log)
+/handover.log

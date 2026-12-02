@@ -1,0 +1,44 @@
+# docker-compose.yml — menjalankan WAHA + bot penghubung sekaligus.
+# Dipakai di Tahap 5 (VPS) dan boleh juga dipakai di laptop sebagai pengganti
+# perintah "docker run" yang panjang. Cara pakai:
+#   1. Jalankan sekali (di PowerShell):  docker run --rm -v "${PWD}:/app/env" devlikeapro/waha init-waha /app/env
+#      (di Command Prompt cmd, ganti "${PWD}" dengan "%cd%")
+#      Perintah ini membuat file .env berisi WAHA_API_KEY dan password dashboard.
+#   2. Tambahkan ZAI_API_KEY ke file .env yang sama.
+#   3. Jalankan:  docker compose up -d
+#   4. Buka dashboard: http://localhost:3000/dashboard (di VPS: http://IP-VPS:3000/dashboard)
+#   5. Start sesi "default", scan QR dengan HP (lihat INSTALL.md Tahap 2).
+#
+# Cara kerja webhook di sini: WAHA mengirim pesan masuk ke http://bot:8000/webhook
+# ("bot" adalah nama service bot di bawah, satu jaringan Docker dengan WAHA).
+
+services:
+  waha:
+    image: devlikeapro/waha
+    container_name: waha
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./sessions:/app/.sessions
+    env_file:
+      - .env
+    environment:
+      - WHATSAPP_HOOK_URL=http://bot:8000/webhook
+      - WHATSAPP_HOOK_EVENTS=message
+      - WAHA_SESSIONS=default
+
+  bot:
+    build: .
+    container_name: bot-laundry
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      - ./data-toko.json:/app/data-toko.json:ro
+      - ./orders.csv:/app/orders.csv
+      - ./handover.log:/app/handover.log
+    depends_on:
+      - waha
